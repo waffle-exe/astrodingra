@@ -54,3 +54,9 @@
   .stage:not([data-scene="home"]) { --lift: -19dvh; }
   .vignette { background: linear-gradient(to bottom, rgba(28,35,27,.15), transparent 18%, transparent 55%, rgba(20,26,21,.86) 100%), radial-gradient(ellipse at 50% 40%, transparent 45%, rgba(21,25,20,.23) 100%); }
 }
+
+/* V10: vector arrows, never rendered as emoji on iOS. */
+.ui-arrow{display:inline-block;width:1em;height:1em;vertical-align:-.12em;flex:none;pointer-events:none}
+.explore .ui-arrow{width:1.15em;height:1.15em}
+footer a{white-space:nowrap}
+@media(max-width:600px){footer{bottom:max(2.2%,env(safe-area-inset-bottom));left:4vw;right:4vw} .cv-options{max-width:calc(100vw - 24px)}}

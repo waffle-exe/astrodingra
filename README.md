@@ -7,3 +7,5 @@ V4 restores the original still portrait with CSS zoom and parallax, while retain
 
 
 V5 update: fixed the mobile hero so the portrait fills and blends into the top section instead of appearing detached on phones, and added a personal line about travelling Europe, stargazing, and coding.
+
+V10: monochrome SVG arrows for iOS. Place your astronomy CV named cv_jsdingra_astro.pdf at the project root (next to index.html). It is not included in this archive.
