@@ -60,3 +60,12 @@
 .explore .ui-arrow{width:1.15em;height:1.15em}
 footer a{white-space:nowrap}
 @media(max-width:600px){footer{bottom:max(2.2%,env(safe-area-inset-bottom));left:4vw;right:4vw} .cv-options{max-width:calc(100vw - 24px)}}
+
+/* V11 project cards and expanded chapter navigation */
+.project-card p{margin:8px 0}.project-stack{font-size:11px;color:var(--muted);line-height:1.6;margin:10px 0}.repo-link{display:inline-block;margin-top:4px}.stage[data-scene=tech]{--zoom:1.53;--shift:-23vw;--lift:1vh}
+@media(min-width:901px){nav{max-width:94vw;gap:2px}nav button{padding:8px clamp(5px,.65vw,12px);font-size:clamp(9px,.8vw,11px)}}
+@media(max-width:900px){nav.open{width:205px}.stage[data-scene=tech]{--zoom:1.12;--shift:0vw;--lift:-23vh}}
+@media(max-width:480px){.stage[data-scene=tech]{--zoom:1.25;--lift:-26vh}}
+@media(max-height:480px) and (orientation:landscape){.stage[data-scene=tech]{--zoom:1.35;--shift:-23vw;--lift:0vh}}
+
+.project-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}.project-actions .repo-link{margin:0}.project-actions .live-link{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.09)}.project-actions .live-link:hover{background:rgba(255,255,255,.2)}

@@ -1,5 +1,5 @@
-const chapters=['home','about','now','publications','research','software','startups','impact','education','contact'];
-const names=['Home','About','Now','Papers','Research','Software','Startups','Impact','Education','Contact'];
+const chapters=['home','about','now','publications','tech','research','software','startups','impact','education','contact'];
+const names=['Home','About','Now','Papers','Tech Projects','Astronomy Projects','Software','Startups','Impact','Education','Contact'];
 const $=s=>document.querySelector(s), stage=$('#stage'), hero=$('#hero'), panel=$('#panel'), content=$('#content'), nav=$('#nav'), menu=$('#menu');
 let current=0, lastWheel=0, touch=null;
 chapters.forEach((key,i)=>{let b=document.createElement('button');b.textContent=names[i];b.dataset.go=key;nav.append(b)});

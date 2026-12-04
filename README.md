@@ -9,3 +9,7 @@ V4 restores the original still portrait with CSS zoom and parallax, while retain
 V5 update: fixed the mobile hero so the portrait fills and blends into the top section instead of appearing detached on phones, and added a personal line about travelling Europe, stargazing, and coding.
 
 V10: monochrome SVG arrows for iOS. Place your astronomy CV named cv_jsdingra_astro.pdf at the project root (next to index.html). It is not included in this archive.
+
+V11: Updated technical CV, added Tech Projects and renamed Research to Astronomy Projects (existing #research URL remains supported). Add your astronomy CV at cv_jsdingra_astro.pdf in the repository root. New repository links are taken from the supplied CV, not independently verified.
+
+V12: Added live demo links to DistCache, InferFlow, CodeGraph and StreamForge alongside existing GitHub links.
