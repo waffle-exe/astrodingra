@@ -1,14 +1,87 @@
-const chapters=['home','about','now','publications','tech','research','software','startups','impact','education','contact'];
-const names=['Home','About','Now','Papers','Tech Projects','Astronomy Projects','Software','Startups','Impact','Education','Contact'];
-const $=s=>document.querySelector(s), stage=$('#stage'), hero=$('#hero'), panel=$('#panel'), content=$('#content'), nav=$('#nav'), menu=$('#menu');
-let current=0, lastWheel=0, touch=null;
-chapters.forEach((key,i)=>{let b=document.createElement('button');b.textContent=names[i];b.dataset.go=key;nav.append(b)});
-function show(key,update=true){let i=chapters.indexOf(key);if(i<0)i=0;current=i;key=chapters[i];stage.dataset.scene=key;hero.hidden=i!==0;panel.hidden=i===0;document.querySelectorAll('.sheet').forEach(p=>p.hidden=p.id!==`panel-${key}`);nav.querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('active',i===j);if(i===j)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});$('#chapter').textContent=`FIELD NOTES / ${String(i).padStart(2,'0')} — ${names[i].toUpperCase()}`;content.scrollTop=0;nav.classList.remove('open');menu.setAttribute('aria-expanded','false');if(update)history.replaceState(null,'',`#${key}`);$('#next').textContent=i===chapters.length-1?'Return home →':'Next chapter →';}
-function move(d){show(chapters[(current+d+chapters.length)%chapters.length])}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go);const a=e.target.closest('a[href="#research"]');if(a){e.preventDefault();show('research')}});$('#next').onclick=()=>move(1);$('#prev').onclick=()=>move(-1);menu.onclick=()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open))};window.addEventListener('hashchange',()=>show(location.hash.slice(1),false));show(location.hash.slice(1)||'home',false);
-window.addEventListener('wheel',e=>{if(e.ctrlKey||e.target.closest('.panel-content,dialog,nav'))return;e.preventDefault();if(Math.abs(e.deltaY)<8||performance.now()-lastWheel<1050)return;lastWheel=performance.now();move(Math.sign(e.deltaY))},{passive:false});
-window.addEventListener('keydown',e=>{if($('#lightbox').open||e.target.closest('input,textarea,select')||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='Escape'){show('home');return}if(['ArrowRight','ArrowLeft','PageDown','PageUp'].includes(e.key)){e.preventDefault();move(['ArrowRight','PageDown'].includes(e.key)?1:-1)}else if(e.target.closest('.panel-content')===null&&['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();move(e.key==='ArrowDown'?1:-1)}});
-window.addEventListener('touchstart',e=>{if(e.target.closest('.panel-content,button,a,nav,dialog'))return;touch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});window.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=touch.x-t.clientX,dy=touch.y-t.clientY;touch=null;if(Math.max(Math.abs(dx),Math.abs(dy))>65)move(Math.sign(Math.abs(dx)>Math.abs(dy)?dx:dy))},{passive:true});
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');let tx=0,ty=0,x=0,y=0;window.addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*16;ty=(e.clientY/innerHeight-.5)*12});window.addEventListener('pointerout',e=>{if(!e.relatedTarget){tx=0;ty=0}});const canvas=$('#stars'),ctx=canvas.getContext('2d');let stars=[];function resize(){const d=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0);stars=Array.from({length:55},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*1.1+.15,p:Math.random()*6.28}))}resize();window.addEventListener('resize',resize);function frame(t){if(!reduced.matches){x+=(tx-x)*.06;y+=(ty-y)*.06;stage.style.setProperty('--px',x+'px');stage.style.setProperty('--py',y+'px')}ctx.clearRect(0,0,innerWidth,innerHeight);for(const s of stars){if(s.x>innerWidth*.29&&s.x<innerWidth*.71&&s.y<innerHeight*.82)continue;ctx.globalAlpha=.22+.22*Math.sin(s.p+(reduced.matches?0:t*.0007));ctx.fillStyle='#f3efce';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
-const light=$('#lightbox');document.querySelectorAll('.zoomable').forEach(img=>{img.tabIndex=0;function open(){light.querySelector('img').src=img.src;light.showModal()}img.addEventListener('click',open);img.addEventListener('keydown',e=>{if(e.key==='Enter')open()})});light.querySelector('button').onclick=()=>light.close();light.addEventListener('click',e=>{if(e.target===light)light.close()});
-const cvMenu=document.querySelector('.cv-menu');document.addEventListener('click',e=>{if(!cvMenu.contains(e.target))cvMenu.open=false});cvMenu.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();cvMenu.open=false;cvMenu.querySelector('summary').focus()}});menu.addEventListener('click',()=>{cvMenu.open=false});
+const $=id=>document.getElementById(id)
+function theme(light){
+ document.documentElement.classList.toggle('light',light)
+ $('theme').textContent=light?'☾':'☀'
+ $('theme').setAttribute('aria-label',light?'Switch to dark mode':'Switch to light mode')
+ try{localStorage.dingraTheme=light?'light':'dark'}catch{}
+}
+try{theme(localStorage.dingraTheme==='light')}catch{}
+$('theme').onclick=()=>theme(!document.documentElement.classList.contains('light'))
+function menu(open){$('links').classList.toggle('show',open);$('menu').setAttribute('aria-expanded',open);$('menu').textContent=open?'close':'menu'}
+$('menu').onclick=()=>menu(!$('links').classList.contains('show'))
+$('links').onclick=()=>menu(false)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
+function clock(){document.querySelector('time').textContent=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'})}
+clock();setInterval(clock,10000)
+document.querySelector('.ticker div').textContent='observe · code · simulate · test · build · publish · repeat · '.repeat(20)
+document.querySelector('button.copy').onclick=async function(){
+ try{await navigator.clipboard.writeText('astrodingra@gmail.com');this.textContent='✓ email copied';setTimeout(()=>this.textContent='✉ astrodingra@gmail.com',1600)}
+ catch{location.href='mailto:astrodingra@gmail.com'}
+}
+const tracks=[["Laal Meri Pat", "Quratulain Balouch, Akbar Ali & Arieb Azhar", "0aszgmTzbSUKNsN5R2V72z"], ["Tera Hone Laga Hoon", "Atif Aslam, Alisha Chinai & Pritam", "48Ix6ReYdJf2H4mKb3TIpj"], ["Somewhere Only We Know", "Keane", "0ll8uFnc0nANY35E0Lfxvg"]]
+let current=0
+function player(open){
+ $('player').setAttribute('aria-expanded',open)
+ $('player').textContent=open?'− hide player':'▶ play preview'
+ $('embed').innerHTML=open?'<iframe title="Spotify music player" allow="encrypted-media; fullscreen; picture-in-picture" src="https://open.spotify.com/embed/track/'+tracks[current][2]+'?theme=0"></iframe>':''
+}
+$('player').onclick=()=>player(!$('embed').children.length)
+function select(i){
+ current=i
+ const [title,artist,id]=tracks[i]
+ $('artist').textContent=artist
+ $('song').textContent=title+' ↗'
+ $('song').href=$('spotify').href='https://open.spotify.com/track/'+id
+ document.querySelector('.cover').style.filter='hue-rotate('+90*i+'deg)'
+ Array.from($('tracks').children).forEach((el,j)=>el.setAttribute('aria-pressed',i===j))
+ if($('embed').children.length)player(true)
+}
+tracks.forEach(([title],i)=>{let b=document.createElement('button');b.textContent=title;b.onclick=()=>select(i);$('tracks').append(b)})
+select(0)
+const projects=Object.entries(projectInfo)
+const tech=projects.slice(0,10).map((_,i)=>i)
+const astronomy=[14,10,11,12,13,15,16,17]
+const categories={featured:[4,0,14,10],tech,astronomy,all:[...tech,...astronomy]}
+function show(category){
+ Array.from($('filters').children).forEach(el=>el.setAttribute('aria-pressed',el.dataset.category===category))
+ $('list').innerHTML=categories[category].map((i,j)=>{
+ const [name,p]=projects[i]
+ const links=Object.entries({repo:'github',site:'website',paper:'paper',model:'model'}).filter(([key])=>p[key]).map(([key,label])=>'<a href="'+p[key]+'">'+label+' ↗</a>').join('')
+ const views=i>=10?[]:diagrams.filter(d=>d.i===i)
+ const label=i>=10?(p.figures?'figures':'details'):views[0].refs.length?'architecture':(i===8?'product overview':'research overview')
+ return `<details class="project"><summary><span><small>${String(j+1).padStart(2,'0')} · ${i<10?'tech':'astro'}</small> ${name}<code>${p.stack}</code></span><span class="hint">${label}</span></summary><p class="intro-text">${p.summary}</p>${p.sections?'<div class="study">'+p.sections.map(([heading,body])=>`<div><h3>${heading}</h3><p>${body}</p></div>`).join('')+'</div>':''}<div class="drawings">${views.map(d=>diagram(d,name,label)).join('')}</div>${(p.figures||[]).map(([src,title])=>preview(src,title,'figure')).join('')}<div class="outlinks">${links}</div></details>`
+ }).join('')
+}
+Object.entries(categories).forEach(([category,items])=>{const b=document.createElement('button');b.dataset.category=category;b.textContent=category+' ('+items.length+')';b.onclick=()=>show(category);$('filters').append(b)})
+show(new URLSearchParams(location.search).get('view')==='astro'?'astronomy':location.search==='?view=tech'?'tech':'featured')
+
+function preview(src,title,kind){
+ return `<button class="preview ${kind}" data-src="${src}" aria-label="Enlarge ${title}"><img loading="lazy" src="${src}" alt="${title}"><span>${title} · expand ⤢</span></button>`
+}
+function diagram(d,name,label){
+ const [repo,...files]=d.refs,base='https://github.com/dingra11/'+repo
+ let source=repo?[(repo!=='vdisp_fit'?`<a href="${base}#readme">README ↗</a>`:''),...files.map(f=>`<a href="${base}/blob/main/${f}">${f} ↗</a>`)].join(' '):'Based on the portfolio description. No matching public repository was identified.'
+ return `<article class="diagram">${preview(d.file,name+' · '+d.title,'map')}<div class="annotation"><small>${label.toUpperCase()}</small><h3>${d.title}</h3><p>${d.note}</p><div class="refs">${source}</div><a download href="${d.file}">download SVG ↓</a></div></article>`
+}
+const modal=$('viewer'),pan=modal.querySelector('.pan'),large=$('large')
+function sizeView(factor){
+ const ratio=large.naturalWidth/large.naturalHeight
+ if(!ratio)return
+ const fitWidth=Math.min(pan.clientWidth-4,(pan.clientHeight-4)*ratio)
+ large.style.width=(factor?Math.max(fitWidth,Math.min(5200,large.width*factor)):fitWidth)+'px'
+}
+$('list').addEventListener('click',event=>{
+ const button=event.target.closest('[data-src]')
+ if(!button)return
+ $('viewer-title').textContent=large.alt=button.querySelector('img').alt
+ large.onload=()=>sizeView(0)
+ modal.showModal()
+ large.src=button.dataset.src
+})
+$('fit').onclick=()=>sizeView(0)
+$('plus').onclick=()=>sizeView(1.4)
+$('minus').onclick=()=>sizeView(.714)
+$('closeView').onclick=()=>modal.close()
+modal.onclick=e=>{if(e.target===modal)modal.close()}
+large.onclick=()=>sizeView(1.5)
+window.addEventListener('resize',()=>{if(modal.open)sizeView(0)})
