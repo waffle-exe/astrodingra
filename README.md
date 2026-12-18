@@ -1,4 +1,4 @@
-# Astrodingra · Heidelberg edition
+# Astrodingra 
 
 Open index.html in a browser. All 14 diagrams and the science figures are local. Spotify, web fonts and external links use the network. The hero photograph is by Polansky, CC BY 3.0, with a CSS crop and shading. See the footer for credit and license links.
 
